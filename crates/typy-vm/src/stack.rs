@@ -25,7 +25,7 @@ pub struct Stack<'a> {
 
 impl<'a> Stack<'a> {
     /// Creates a new stack with the given buffer.
-    /// 
+    ///
     /// Passed buffer implemented as empty regardless of it's content.
     ///
     /// # Examples
@@ -46,7 +46,7 @@ impl<'a> Stack<'a> {
     }
 
     /// Pushes value to top of stack
-    /// 
+    ///
     /// # Errors
     ///
     /// Returns [`StackError::Overflow`] if the stack is full.
@@ -73,7 +73,7 @@ impl<'a> Stack<'a> {
     }
 
     /// Pops value from top of stack
-    /// 
+    ///
     /// # Errors
     ///
     /// Returns [`StackError::Underflow`] if the stack is empty.
