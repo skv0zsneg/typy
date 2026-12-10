@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bytecode;
+pub mod stack;
 
 pub fn add(left: i32, right: i32) -> Option<i32> {
     left.checked_add(right)
