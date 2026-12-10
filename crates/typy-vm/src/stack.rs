@@ -8,6 +8,16 @@ pub enum StackError {
 }
 
 /// A bounded LIFO stack backed by caller-provided memory.
+///
+/// The stack does not allocate memory dynamically.
+///
+/// # Invariants
+///
+/// - The length never exceeds the buffer capacity.
+/// - Active elements occupy the range `0..len`.
+/// - Failed operations leave the stack unchanged.
+///
+/// All stack operations have O(1) time complexity.
 pub struct Stack<'a> {
     buffer: &'a mut [i32],
     len: usize,
@@ -15,6 +25,8 @@ pub struct Stack<'a> {
 
 impl<'a> Stack<'a> {
     /// Creates a new stack with the given buffer.
+    /// 
+    /// Passed buffer implemented as empty regardless of it's content.
     ///
     /// # Examples
     ///
@@ -34,6 +46,11 @@ impl<'a> Stack<'a> {
     }
 
     /// Pushes value to top of stack
+    /// 
+    /// # Errors
+    ///
+    /// Returns [`StackError::Overflow`] if the stack is full.
+    /// The stack remains unchanged on error.
     ///
     /// # Examples
     ///
@@ -56,6 +73,11 @@ impl<'a> Stack<'a> {
     }
 
     /// Pops value from top of stack
+    /// 
+    /// # Errors
+    ///
+    /// Returns [`StackError::Underflow`] if the stack is empty.
+    /// The stack remains unchanged on error.
     ///
     /// # Examples
     ///
@@ -212,15 +234,24 @@ mod tests {
 
         assert_eq!(stack.pop(), Err(StackError::Underflow));
         assert_eq!(stack.len(), 0);
+        assert_eq!(stack.capacity(), 4);
+
+        assert_eq!(stack.push(42), Ok(()));
+        assert_eq!(stack.pop(), Ok(42));
     }
 
     #[test]
     fn supports_zero_capacity() {
         let mut buffer = [0_i32; 0];
-        let stack = Stack::new(&mut buffer);
+        let mut stack = Stack::new(&mut buffer);
 
         assert_eq!(stack.len(), 0);
         assert_eq!(stack.capacity(), 0);
+        assert!(stack.is_empty());
+
+        assert_eq!(stack.push(10), Err(StackError::Overflow));
+        assert_eq!(stack.pop(), Err(StackError::Underflow));
+
         assert!(stack.is_empty());
     }
 
@@ -234,6 +265,10 @@ mod tests {
         assert_eq!(stack.pop(), Ok(20));
         assert_eq!(stack.push(30), Ok(()));
         assert_eq!(stack.len(), 2);
+
+        assert_eq!(stack.pop(), Ok(30));
+        assert_eq!(stack.pop(), Ok(10));
+        assert!(stack.is_empty());
     }
 
     #[test]
@@ -244,5 +279,23 @@ mod tests {
         assert_eq!(stack.push(i32::MAX), Ok(()));
         assert_eq!(stack.push(i32::MIN), Ok(()));
         assert_eq!(stack.len(), 2);
+
+        assert_eq!(stack.pop(), Ok(i32::MIN));
+        assert_eq!(stack.pop(), Ok(i32::MAX));
+        assert!(stack.is_empty());
+    }
+
+    #[test]
+    fn uses_caller_provided_memory() {
+        let mut buffer = [0_i32; 4];
+
+        {
+            let mut stack = Stack::new(&mut buffer);
+
+            assert_eq!(stack.push(10), Ok(()));
+            assert_eq!(stack.push(20), Ok(()));
+        }
+
+        assert_eq!(buffer, [10, 20, 0, 0]);
     }
 }
