@@ -1,78 +1,120 @@
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Opcode {
-    /// Push signed 32-bit integer to stack.
+    /// Pushes the signed 32-bit integer operand onto the stack.
     ///
     /// # Stack effect
     ///
-    /// `[...] -> [... , number]`
+    /// `[...] -> [..., number]`
     ///
-    /// # Encoding `0x01`
+    /// # Encoding
+    ///
+    /// - Opcode: `0x01`.
+    /// - Operand: a signed 32-bit little-endian integer.
+    /// - Instruction size: 5 bytes.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use typy_vm::bytecode::Opcode;
     ///
-    /// assert_eq!(Opcode::PushI32 as u8, 0x01);
+    /// let [a, b, c, d] = 256_i32.to_le_bytes();
+    /// let instruction = [Opcode::PushI32 as u8, a, b, c, d];
+    ///
+    /// assert_eq!(instruction, [0x01, 0x00, 0x01, 0x00, 0x00]);
+    ///
+    /// let [a, b, c, d] = (-256_i32).to_le_bytes();
+    /// let instruction = [Opcode::PushI32 as u8, a, b, c, d];
+    ///
+    /// assert_eq!(instruction, [0x01, 0x00, 0xFF, 0xFF, 0xFF]);
     /// ```
     PushI32 = 0x01,
 
-    /// Adds two signed 32-bit integers.
+    /// Replaces the top two signed 32-bit integers with their sum (`lhs + rhs`).
     ///
     /// # Stack effect
     ///
-    /// `[... , lhs, rhs] -> [... , result]`
+    /// `[..., lhs, rhs] -> [..., result]`
     ///
-    /// # Encoding `0x02`
+    /// # Encoding
+    ///
+    /// - Opcode: `0x02`.
+    /// - Operand: none.
+    /// - Instruction size: 1 byte.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use typy_vm::bytecode::Opcode;
     ///
-    /// assert_eq!(Opcode::AddI32 as u8, 0x02);
+    /// let instruction = [Opcode::AddI32 as u8];
+    /// assert_eq!(instruction, [0x02]);
     /// ```
     AddI32 = 0x02,
 
-    /// Subtracts two signed 32-bit integers.
+    /// Replaces the top two signed 32-bit integers with their difference (`lhs - rhs`).
     ///
     /// # Stack effect
     ///
-    /// `[... , lhs, rhs] -> [... , result]`
+    /// `[..., lhs, rhs] -> [..., result]`
     ///
-    /// # Encoding `0x03`
+    /// # Encoding
+    ///
+    /// - Opcode: `0x03`.
+    /// - Operand: none.
+    /// - Instruction size: 1 byte.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use typy_vm::bytecode::Opcode;
     ///
-    /// assert_eq!(Opcode::SubI32 as u8, 0x03);
+    /// let instruction = [Opcode::SubI32 as u8];
+    /// assert_eq!(instruction, [0x03]);
     /// ```
     SubI32 = 0x03,
 
-    /// Multiplies two signed 32-bit integers.
+    /// Replaces the top two signed 32-bit integers with their product (`lhs * rhs`).
     ///
     /// # Stack effect
     ///
-    /// `[... , lhs, rhs] -> [... , result]`
+    /// `[..., lhs, rhs] -> [..., result]`
     ///
-    /// # Encoding `0x04`
+    /// # Encoding
+    ///
+    /// - Opcode: `0x04`.
+    /// - Operand: none.
+    /// - Instruction size: 1 byte.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use typy_vm::bytecode::Opcode;
     ///
-    /// assert_eq!(Opcode::MulI32 as u8, 0x04);
+    /// let instruction = [Opcode::MulI32 as u8];
+    /// assert_eq!(instruction, [0x04]);
     /// ```
     MulI32 = 0x04,
 
-    /// Halts the virtual machine.
+    /// Stops execution without changing the stack.
     ///
     /// # Stack effect
     ///
     /// `[...] -> [...]`
     ///
-    /// # Encoding `0xff`
+    /// # Encoding
+    ///
+    /// - Opcode: `0xFF`.
+    /// - Operand: none.
+    /// - Instruction size: 1 byte.
+    ///
+    /// # Examples
     ///
     /// ```
     /// use typy_vm::bytecode::Opcode;
     ///
-    /// assert_eq!(Opcode::Halt as u8, 0xff);
+    /// let instruction = [Opcode::Halt as u8];
+    /// assert_eq!(instruction, [0xFF]);
     /// ```
     Halt = 0xFF,
 }
